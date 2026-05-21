@@ -1,0 +1,56 @@
+strategy("Supertrend", overlay=true)
+
+// INPUT
+atrPeriod = input.int(10, title="ATR Period")
+factor = input.float(3.0, title="Multiplier")
+
+[supertrend, direction] = ta.supertrend(factor, atrPeriod)
+
+bullishCross = direction[1] > direction and direction < 0
+bearishCross = direction[1] < direction and direction > 0
+
+dailyOpen = request.security(syminfo.tickerid, "D", open)
+
+// ENTRY CONDITION
+longCondition = bullishCross and close > dailyOpen
+
+// EXIT CONDITION
+exitCondition = bearishCross
+
+if longCondition
+    strategy.entry("BUY", strategy.long)
+
+if exitCondition
+    strategy.close("BUY")
+
+plot(
+     supertrend,
+     color = direction < 0 ? color.green : color.red,
+     linewidth = 2,
+     title = "Supertrend"
+)
+
+plot(
+     dailyOpen,
+     color = color.blue,
+     linewidth = 2,
+     title = "Daily Open"
+)
+
+plotshape(
+     longCondition,
+     title = "BUY Signal",
+     location = location.belowbar,
+     color = color.green,
+     style = shape.labelup,
+     text = "BUY"
+)
+
+plotshape(
+     exitCondition,
+     title = "EXIT Signal",
+     location = location.abovebar,
+     color = color.red,
+     style = shape.labeldown,
+     text = "EXIT"
+)
